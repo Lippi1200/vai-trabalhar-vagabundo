@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vai Trabalhar Vagabundo - Arrume Seu Trampo em Minutos</title>
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, div, span, p, h1, h2, h3, h4, h5, h6, button { -webkit-user-select: none; user-select: none; }
+        input, textarea, select { -webkit-user-select: text !important; user-select: text !important; }
+        @media print { body { display: none !important; } }
+        body::before {
+            content: 'PROTEGIDO';
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 10rem; color: rgba(0,0,0,0.015);
+            pointer-events: none; z-index: 9999; font-weight: 900;
+        }
+        img { pointer-events: none; -webkit-user-drag: none; }
+
+        :root {
+            --blue: #1e3a8a;
+            --blue2: #1e40af;
+            --blue3: #3b82f6;
+            --gold: #fbbf24;
+        }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); min-height: 100vh; overflow-x: hidden; }
+
+        .stars { position: fixed; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .star { position: absolute; width: 3px; height: 3px; background: var(--gold); border-radius: 50%; animation: twinkle 3s infinite; box-shadow: 0 0 8px var(--gold); }
+        @keyframes twinkle { 0%,100%{opacity:0.3;transform:scale(1)} 50%{opacity:1;transform:scale(1.5)} }
+
+        .container { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 20px; }
+
+        .header {
+            background: linear-gradient(to bottom, #fff 65%, #bfdbfe 100%);
+            border-radius: 20px; padding: 40px; margin: 40px 0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4); border: 8px solid var(--blue2);
+            position: relative; overflow: hidden;
+        }
+        .header::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        @keyframes rotate { to { transform: rotate(360deg); } }
+        .logo { position: relative; z-index: 2; text-align: center; }
+        .logo h1 { font-family: 'Bebas Neue', cursive; font-size: 4rem; color: var(--blue); letter-spacing: 4px; line-height: 1; }
+        .logo p { font-size: 1.3rem; color: var(--blue2); font-weight: 600; margin-top: 10px; }
+        .stars-deco { display: flex; justify-content: center; gap: 15px; margin-top: 18px; }
+        .star-i { font-size: 2rem; color: var(--gold); animation: pulse 2s infinite; }
+        .star-i:nth-child(2){animation-delay:.3s} .star-i:nth-child(3){animation-delay:.6s}
+        .star-i:nth-child(4){animation-delay:.9s} .star-i:nth-child(5){animation-delay:1.2s}
+        @keyframes pulse { 0%,100%{transform:scale(1);opacity:.8} 50%{transform:scale(1.3);opacity:1} }
+
+        /* QUIZ */
+        .quiz-card { background: white; border-radius: 15px; padding: 40px; margin: 30px 0; box-shadow: 0 15px 40px rgba(0,0,0,0.3); border: 4px solid var(--blue3); animation: slideIn .5s ease-out; }
+        @keyframes slideIn { from{opacity:0;transform:translateY(25px)} to{opacity:1;transform:translateY(0)} }
+        .progress-bar { width: 100%; height: 12px; background: #e5e7eb; border-radius: 20px; overflow: hidden; margin-bottom: 30px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--blue3)); border-radius: 20px; transition: width .4s ease; }
+        .q-num { color: var(--blue); font-weight: 700; font-size: .95rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        .q-text { font-size: 1.45rem; color: #1f2937; margin-bottom: 25px; font-weight: 600; line-height: 1.4; }
+        .input-group { margin-bottom: 18px; }
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%; padding: 14px; border: 2px solid #d1d5db; border-radius: 10px;
+            font-size: 1rem; font-family: 'Inter', sans-serif; transition: all .3s;
+        }
+        .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
+            outline: none; border-color: var(--blue3); box-shadow: 0 0 0 4px rgba(59,130,246,.1);
+        }
+        .input-group textarea { min-height: 90px; resize: vertical; }
+        .options { display: flex; flex-direction: column; gap: 11px; }
+        .option {
+            padding: 16px 22px; background: #f9fafb; border: 2px solid #e5e7eb;
+            border-radius: 12px; cursor: pointer; transition: all .3s; font-weight: 500; color: #374151;
+            pointer-events: auto !important;
+        }
+        .option:hover { background: #eff6ff; border-color: var(--blue3); transform: translateX(5px); }
+        .option.selected { background: var(--blue3); border-color: var(--blue2); color: white; font-weight: 700; }
+        .btn {
+            background: linear-gradient(135deg, var(--blue), var(--blue3));
+            color: white; border: none; padding: 16px 36px; font-size: 1.1rem;
+            font-weight: 700; border-radius: 12px; cursor: pointer; transition: all .3s;
+            text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 8px 20px rgba(30,58,138,.3);
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(30,58,138,.5); }
+        .btn-container { display: flex; justify-content: space-between; margin-top: 28px; gap: 14px; }
+        .btn-back { background: #6b7280; }
+        .hidden { display: none !important; }
+
+        /* JOB SITES */
+        .jobs-section { display: none; }
+        .jobs-header { text-align: center; color: white; margin-bottom: 35px; }
+        .jobs-header h2 { font-family: 'Bebas Neue', cursive; font-size: 3.2rem; margin-bottom: 12px; }
+        .jobs-header p { font-size: 1.2rem; font-weight: 600; }
+        .tips-box { background: white; padding: 30px 35px; border-radius: 15px; margin-bottom: 25px; border: 4px solid var(--gold); }
+        .tips-box h3 { font-family: 'Bebas Neue', cursive; font-size: 2rem; color: var(--blue); margin-bottom: 18px; }
+        .tips-box li { padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #374151; font-weight: 500; list-style: none; }
+        .tips-box li::before { content: '⭐ '; }
+        .sites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 35px; }
+        .site-card { background: white; padding: 20px; border-radius: 12px; border: 2px solid var(--blue3); box-shadow: 0 6px 18px rgba(0,0,0,.18); transition: all .3s; }
+        .site-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(0,0,0,.28); }
+        .site-card h3 { color: var(--blue); margin-bottom: 6px; font-size: 1.1rem; }
+        .site-card p { color: #6b7280; font-size: .85rem; margin-bottom: 10px; }
+        .site-card a { color: var(--blue3); text-decoration: none; font-weight: 700; font-size: .9rem; }
+        .btn-gold { background: linear-gradient(135deg, var(--gold), #f59e0b); width: 100%; padding: 22px; font-size: 1.4rem; margin-top: 10px; }
+
+        /* RESUME PREVIEW */
+        .resume-section { display: none; }
+        .preview-wrapper { position: relative; margin-bottom: 25px; }
+        .preview-overlay {
+            position: absolute; inset: 0; z-index: 10; border-radius: 15px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: rgba(30, 58, 138, 0.08);
+            pointer-events: none;
+        }
+        .wm-text {
+            font-family: 'Bebas Neue', cursive;
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            color: rgba(30, 58, 138, 0.18);
+            transform: rotate(-35deg);
+            letter-spacing: 6px;
+            white-space: nowrap;
+        }
+        .resume-box {
+            background: white; border-radius: 15px; overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0,0,0,.3); border: 4px solid var(--blue);
+            filter: blur(2px); pointer-events: none; user-select: none;
+        }
+        .resume-inner { display: flex; min-height: 500px; }
+        .r-sidebar { width: 35%; background: #2c3e50; color: white; padding: 35px 22px; }
+        .r-main { width: 65%; background: white; padding: 35px 28px; }
+        .r-name { font-size: 2rem; font-weight: 700; text-transform: uppercase; color: #1a1a1a; margin-bottom: 4px; letter-spacing: 1px; }
+        .r-pos { font-size: .95rem; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 22px; font-weight: 600; }
+        .r-sh { font-size: .75rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin: 18px 0 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,.25); }
+        .r-info { font-size: .8rem; line-height: 1.7; margin-bottom: 6px; word-break: break-word; }
+        .r-skill { font-size: .8rem; margin-bottom: 6px; padding-left: 12px; position: relative; }
+        .r-skill::before { content: '•'; position: absolute; left: 0; }
+        .r-mh { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin: 20px 0 10px; padding-bottom: 7px; border-bottom: 2px solid #2c3e50; color: #1a1a1a; }
+        .r-p { font-size: .85rem; color: #333; line-height: 1.7; margin-bottom: 10px; }
+        .r-jt { font-weight: 700; font-size: .9rem; color: #1a1a1a; }
+        .r-jc { font-size: .82rem; color: #555; }
+        .r-jp { font-size: .78rem; color: #888; font-style: italic; margin-bottom: 6px; }
+
+        /* PAYMENT */
+        .pay-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.88); z-index: 10000; justify-content: center; align-items: center; }
+        .pay-modal.active { display: flex; }
+        .pay-box { background: white; padding: 45px 40px; border-radius: 20px; text-align: center; max-width: 480px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,.5); max-height: 90vh; overflow-y: auto; }
+        .pay-box h2 { font-family: 'Bebas Neue', cursive; font-size: 2.4rem; color: var(--blue); margin-bottom: 10px; }
+        .price-tag { font-size: 2.8rem; color: var(--gold); font-weight: 900; margin: 15px 0; }
+        .pix-key { background: #f3f4f6; padding: 13px 18px; border-radius: 10px; font-family: 'Courier New', monospace; font-size: .9rem; color: var(--blue2); border: 2px dashed var(--blue3); margin: 15px 0; word-break: break-all; cursor: pointer; transition: background .2s; }
+        .pix-key:hover { background: #e5e7eb; }
+        .copy-note { color: #059669; font-size: .85rem; opacity: 0; transition: opacity .3s; margin-top: 4px; }
+        .copy-note.show { opacity: 1; }
+        .pay-status { background: #fef3c7; padding: 16px; border-radius: 10px; margin: 16px 0; border: 2px solid var(--gold); font-size: .9rem; }
+        .pay-status.ok { background: #d1fae5; border-color: #10b981; }
+
+        @media(max-width:768px){
+            .logo h1{font-size:2.2rem}
+            .sites-grid{grid-template-columns:1fr}
+            .btn-container{flex-direction:column}
+            .pay-box{padding:30px 20px}
+            .q-text{font-size:1.2rem}
+            .resume-inner{flex-direction:column}
+            .r-sidebar,.r-main{width:100%}
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="starsContainer"></div>
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="header">
+            <div class="logo">
+                <h1>Vai Trabalhar<br>Vagabundo</h1>
+                <p>Arrume Seu Trampo em Minutos</p>
+                <div class="stars-deco">
+                    <span class="star-i">⭐</span><span class="star-i">⭐</span><span class="star-i">⭐</span><span class="star-i">⭐</span><span class="star-i">⭐</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUIZ -->
+        <div id="quizSection">
+            <div class="quiz-card">
+                <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                <div class="q-num" id="qNum"></div>
+                <div class="q-text" id="qText"></div>
+                <div id="qContent"></div>
+                <div class="btn-container">
+                    <button class="btn btn-back hidden" id="btnBack">← Voltar</button>
+                    <button class="btn" id="btnNext">Próximo →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- JOB SITES -->
+        <div id="jobsSection" class="jobs-section">
+            <div class="jobs-header">
+                <h2>Onde Procurar Emprego</h2>
+                <p>Mais de 100 sites + dicas para conseguir seu trampo hoje!</p>
+            </div>
+            <div class="tips-box">
+                <h3>Dicas Matadoras Para Ser Contratado</h3>
+                <ul>
+                    <li>Pesquise no Google: "vagas + sua cidade + sua área" todo dia de manhã</li>
+                    <li>Entre em grupos do WhatsApp de vagas da sua região agora mesmo</li>
+                    <li>Mande currículo direto no WhatsApp das empresas que você curte</li>
+                    <li>Visite pessoalmente ao menos 3 empresas por semana com currículo na mão</li>
+                    <li>Atualize o LinkedIn hoje e ative o modo "Procurando Emprego"</li>
+                    <li>Candidate-se em pelo menos 5 vagas por dia, todo dia</li>
+                    <li>Personalize o currículo para cada vaga importante que aparecer</li>
+                    <li>Envie follow-up por e-mail 3 dias após se candidatar</li>
+                    <li>Peça indicação para ex-colegas, amigos e familiares</li>
+                    <li>Chegue sempre na hora certa ou adiantado nas entrevistas</li>
+                </ul>
+            </div>
+            <div class="sites-grid" id="sitesGrid"></div>
+            <button class="btn btn-gold" id="btnViewResume">VER MEU CURRICULO PRONTO</button>
+        </div>
+
+        <!-- RESUME PREVIEW -->
+        <div id="resumeSection" class="resume-section">
+            <div class="preview-wrapper">
+                <div class="preview-overlay">
+                    <div class="wm-text">VAI TRABALHAR VAGABUNDO</div>
+                    <div class="wm-text" style="margin-top:30px;">PROTEGIDO</div>
+                </div>
+                <div class="resume-box">
+                    <div class="resume-inner">
+                        <div class="r-sidebar">
+                            <div class="r-sh">Contato</div>
+                            <div class="r-info" id="rv-email"></div>
+                            <div class="r-info" id="rv-phone"></div>
+                            <div class="r-info" id="rv-loc"></div>
+                            <div class="r-sh">Formação</div>
+                            <div class="r-info" id="rv-edu"></div>
+                            <div class="r-sh">Habilidades</div>
+                            <div id="rv-skills"></div>
+                            <div id="rv-extras"></div>
+                        </div>
+                        <div class="r-main">
+                            <div class="r-name" id="rv-name"></div>
+                            <div class="r-pos" id="rv-pos"></div>
+                            <div class="r-mh">Perfil Profissional</div>
+                            <p class="r-p" id="rv-profile"></p>
+                            <div class="r-mh">Experiência Profissional</div>
+                            <div id="rv-exp"></div>
+                            <div class="r-mh">Competências</div>
+                            <p class="r-p" id="rv-comp"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-gold" id="btnDownload">BAIXAR MEU CURRICULO AGORA</button>
+        </div>
+    </div>
+
+    <!-- PAYMENT MODAL -->
+    <div class="pay-modal" id="payModal">
+        <div class="pay-box">
+            <h2>Finalizar Pagamento</h2>
+            <p style="color:#374151;font-size:1rem;">Pague com PIX e receba seu currículo em PDF</p>
+            <div class="price-tag">R$ 20,00</div>
+
+            <div style="text-align:center;margin:15px 0;min-height:90px;display:flex;align-items:center;justify-content:center;">
+                <img id="qrImg" style="max-width:210px;width:100%;border:3px solid var(--blue);border-radius:10px;" />
+            </div>
+
+            <div id="pixDisplay" style="display:none;margin-bottom:10px;">
+                <p style="font-weight:700;color:var(--blue);margin-bottom:6px;font-size:.9rem;">PIX Copia e Cola:</p>
+                <div class="pix-key" onclick="copyPix()" id="pixCopiaCola" style="font-size:.72rem;word-break:break-all;text-align:left;"></div>
+                <div class="copy-note" id="copyNote">✅ Copiado!</div>
+            </div>
+
+            <div class="pay-status" id="payStatus">
+                <p style="font-weight:600;margin-bottom:6px;">Gerando PIX...</p>
+            </div>
+
+            <button class="btn" onclick="confirmPay()" style="width:100%;margin-bottom:10px;font-size:1rem;padding:14px;">JA PAGUEI - VERIFICAR</button>
+            <button class="btn" onclick="closePay()" style="width:100%;background:#6b7280;font-size:.9rem;padding:12px;">Voltar</button>
+            <p style="font-size:.72rem;color:#9ca3af;margin-top:12px;">Pagamento processado pelo Mercado Pago</p>
+        </div>
+    </div>
+
+<script>
+    // ── SECURITY ──
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+        if(e.keyCode==123||(e.ctrlKey&&e.shiftKey&&[73,74,67].includes(e.keyCode))||(e.ctrlKey&&[85,83,80].includes(e.keyCode))||e.keyCode==44){
+            e.preventDefault(); return false;
+        }
+    });
+    window.addEventListener('beforeprint', e => e.preventDefault());
+    document.addEventListener('copy', e => { if(e.target.tagName!=='INPUT') e.preventDefault(); });
+    document.addEventListener('selectstart', e => {
+        if(e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA'&&!e.target.classList.contains('option')) e.preventDefault();
+    });
+    setInterval(()=>{
+        if(window.outerWidth-window.innerWidth>160||window.outerHeight-window.innerHeight>160)
+            document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:white;font-size:2rem;text-align:center;">🚫 Acesso Negado</div>';
+    },500);
+    window.addEventListener('blur',()=>document.body.style.filter='blur(8px)');
+    window.addEventListener('focus',()=>document.body.style.filter='none');
+    // ── END SECURITY ──
+
+    // Stars
+    const sc=document.getElementById('starsContainer');
+    for(let i=0;i<55;i++){const s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*3+'s';sc.appendChild(s);}
+
+    // ── QUIZ DATA ──
+    const Q = {
+        userData: {},
+        cur: 0,
+        questions: [
+            // BLOCO 1: APRESENTACAO NATURAL (sem mencionar curriculo)
+            { type:'select', question:'Oi! Vamos começar. Você está empregado atualmente?', key:'employed', options:['Sim, mas quero mudar de emprego','Não, estou procurando','Nunca trabalhei antes'] },
+            { type:'select', question:'Qual foi sua área de trabalho mais recente?', key:'lastArea', options:['Administração / Escritório','Vendas / Comércio','Atendimento ao Cliente','Saúde / Cuidados','Educação','Tecnologia','Logística / Transporte','Construção / Obras','Alimentação / Cozinha','Outra área'] },
+            { type:'input', question:'Qual cargo você ocupava ou ocupou antes?', key:'lastJobTitle', placeholder:'Ex: Vendedor, Auxiliar, Operador...' },
+            { type:'input', question:'Em que empresa você trabalhou por último?', key:'lastCompanyName', placeholder:'Nome da empresa (ou "Não tive" se nunca trabalhou)' },
+            { type:'select', question:'Por quanto tempo ficou nesse último emprego?', key:'lastDuration', options:['Menos de 6 meses','6 meses a 1 ano','1 a 2 anos','2 a 5 anos','Mais de 5 anos','Nunca trabalhei'] },
+            { type:'textarea', question:'O que você fazia de principal nesse emprego? (pode ser curto)', key:'lastActivities', placeholder:'Ex: Atendia clientes, organizava estoque, fazia vendas...' },
+            { type:'select', question:'Por que saiu ou quer sair desse emprego?', key:'leaveReason', options:['Quero crescer profissionalmente','Salário baixo','Ambiente ruim','Fui demitido','Quero nova área','Nunca trabalhei'] },
+            { type:'select', question:'Você tem algum curso ou certificado relacionado ao trabalho?', key:'hasCourse', options:['Sim, tenho cursos relevantes','Tenho mas não são da área','Não tenho cursos'] },
+            { type:'input', question:'Quais cursos ou certificados você tem?', key:'courses', placeholder:'Ex: Excel, Atendimento, NR-35, Inglês...', condition: d => d.hasCourse === 'Sim, tenho cursos relevantes' },
+
+            // BLOCO 2: DADOS PARA O CURRICULO (agora ela ja esta no clima)
+            { type:'input', question:'Perfeito! Agora vamos montar seu perfil. Qual é o seu nome completo?', key:'name', placeholder:'Digite seu nome', validation:'name' },
+            { type:'input', question:'Seu WhatsApp com DDD:', key:'phone', placeholder:'(11) 99999-9999', validation:'phone' },
+            { type:'input', question:'Seu e-mail:', key:'email', placeholder:'seuemail@exemplo.com', validation:'email' },
+            { type:'input', question:'Cidade e Estado:', key:'location', placeholder:'São Paulo - SP' },
+            { type:'select', question:'Qual cargo você busca agora?', key:'desiredArea', options:['Administração','Atendimento','Vendas','Educação','Saúde','Tecnologia','Logística','Marketing','Financeiro','Outra área'] },
+            { type:'input', question:'Nome do cargo que você quer:', key:'position', placeholder:'Ex: Assistente, Analista, Operador...' },
+            { type:'select', question:'Qual seu nível de escolaridade?', key:'education', options:['Fundamental','Médio Incompleto','Médio Completo','Superior Incompleto','Superior Completo','Pós-graduação'] },
+            { type:'input', question:'Escola ou faculdade:', key:'school', placeholder:'Nome da instituição' },
+            { type:'input', question:'Suas principais habilidades (separe por vírgula):', key:'skills', placeholder:'Comunicação, Excel, Liderança...' },
+            { type:'select', question:'Tem CNH?', key:'cnh', options:['Sim','Não'] },
+            { type:'select', question:'Disponibilidade para começar:', key:'availability', options:['Imediata','Dentro de 15 dias','Dentro de 30 dias'] },
+
+            // BLOCO 3: PERSUASAO (sem mencionar valor)
+            { type:'persuasion', question:'Você sabia que 80% dos candidatos são eliminados antes mesmo da entrevista... só pelo currículo?', key:'p1', options:['Nossa! Não sabia disso','Faz todo sentido'] },
+            { type:'persuasion', question:'Recrutadores levam apenas 6 SEGUNDOS para decidir se chamam ou não uma pessoa. Seis segundos.', key:'p2', options:['Preciso causar boa impressão','Entendi, design importa demais'] },
+            { type:'persuasion', question:'Quem tem currículo profissional é chamado 3x mais para entrevistas. É matemático.', key:'p3', options:['Quero essas chances todas','Faz diferença sim!'] },
+            { type:'persuasion', question:'A gente criou esse site justamente pra isso: te dar a ferramenta que muda o jogo na sua busca de emprego.', key:'p4', options:['Que legal! Vocês pensaram em tudo','Estou animado pra ver'] },
+            { type:'persuasion', question:'Vamos gerar agora um currículo profissional com tudo que você respondeu, formatado do jeito certo.', key:'p5', options:['Sim! Quero ver meu currículo','Bora, estou pronto!'] },
+        ]
+    };
+
+    const jobSites = [
+        {n:'LinkedIn',u:'https://linkedin.com/jobs',d:'Rede profissional #1 do mundo'},
+        {n:'Indeed Brasil',u:'https://indeed.com.br',d:'Buscador de vagas'},
+        {n:'Catho',u:'https://catho.com.br',d:'Portal tradicional brasileiro'},
+        {n:'InfoJobs',u:'https://infojobs.com.br',d:'Vagas em todo Brasil'},
+        {n:'Vagas.com',u:'https://vagas.com.br',d:'Nacional'},
+        {n:'Trabalha Brasil',u:'https://trabalhabrasil.com.br',d:'Vagas governo'},
+        {n:'Gupy',u:'https://gupy.io',d:'Plataforma moderna'},
+        {n:'SINE',u:'https://sine.com.br',d:'Agências públicas de emprego'},
+        {n:'Emprega Brasil',u:'https://empregabrasil.mte.gov.br',d:'Portal federal'},
+        {n:'Glassdoor',u:'https://glassdoor.com.br',d:'Vagas + salários'},
+        {n:'Trampos.co',u:'https://trampos.co',d:'Startups'},
+        {n:'Revelo',u:'https://revelo.com.br',d:'Tech e startups'},
+        {n:'CIEE',u:'https://ciee.org.br',d:'Estágios'},
+        {n:'Nube',u:'https://nube.com.br',d:'Estágios e aprendiz'},
+        {n:'Companhia de Estágios',u:'https://companhiadeestagio.com.br',d:'Estágios'},
+        {n:'Randstad',u:'https://randstad.com.br',d:'Agência global'},
+        {n:'Adecco',u:'https://adecco.com.br',d:'Vagas temporárias'},
+        {n:'Manpower',u:'https://manpower.com.br',d:'Trabalho temporário'},
+        {n:'Robert Half',u:'https://roberthalf.com.br',d:'Consultoria RH'},
+        {n:'Michael Page',u:'https://michaelpage.com.br',d:'Vagas especializadas'},
+        {n:'Page Personnel',u:'https://pagepersonnel.com.br',d:'Vagas diversas'},
+        {n:'Gi Group',u:'https://gigroup.com.br',d:'Staffing'},
+        {n:'Luandre',u:'https://luandre.com.br',d:'Vagas administrativas'},
+        {n:'Manager',u:'https://manager.com.br',d:'Vagas executivas'},
+        {n:'Across',u:'https://across.com.br',d:'Recrutamento executivo'},
+        {n:'Talenses',u:'https://talenses.com.br',d:'Headhunter'},
+        {n:'Curriculum.com.br',u:'https://curriculum.com.br',d:'Cadastro de currículo'},
+        {n:'Empregos.com.br',u:'https://empregos.com.br',d:'Portal nacional'},
+        {n:'Net Empregos',u:'https://netempregos.com.br',d:'Vagas regionais'},
+        {n:'99Jobs',u:'https://99jobs.com',d:'Vagas por fit cultural'},
+        {n:'Jooble',u:'https://br.jooble.org',d:'Agregador de vagas'},
+        {n:'Adzuna',u:'https://adzuna.com.br',d:'Buscador de vagas'},
+        {n:'Monster',u:'https://monster.com.br',d:'Portal internacional'},
+        {n:'ABLER',u:'https://abler.com.br',d:'Vagas para PcD'},
+        {n:'GeekHunter',u:'https://geekhunter.com.br',d:'Devs e tech'},
+        {n:'Programathor',u:'https://programathor.com.br',d:'Vagas tech'},
+        {n:'StartSe Jobs',u:'https://jobs.startse.com',d:'Inovação'},
+        {n:'Wellfound',u:'https://wellfound.com',d:'Startups venture'},
+        {n:'AngelList',u:'https://angel.co/jobs',d:'Startups globais'},
+        {n:'Workana',u:'https://workana.com',d:'Freelance Latam'},
+        {n:'99Freelas',u:'https://99freelas.com.br',d:'Projetos Brasil'},
+        {n:'GetNinjas',u:'https://getninjas.com.br',d:'Serviços diversos'},
+        {n:'Freelancer',u:'https://freelancer.com',d:'Projetos globais'},
+        {n:'Upwork',u:'https://upwork.com',d:'Freelance global'},
+        {n:'IEL',u:'https://iel.org.br',d:'Estágios industriais'},
+        {n:'Kelly Services',u:'https://kellyservices.com.br',d:'Vagas diversos setores'},
+        {n:'Gi Group',u:'https://gigroup.com.br',d:'Recrutamento'},
+        {n:'Love Mondays',u:'https://lovemondays.com.br',d:'Avaliações e vagas'},
+        {n:'Vagas para Mulheres',u:'https://vagasparamulheres.com.br',d:'Foco em diversidade'},
+        {n:'Hays',u:'https://hays.com.br',d:'Recrutamento especializado'},
+        {n:'Foco RH',u:'https://focorh.com.br',d:'Vagas administrativas'},
+        {n:'VR Emprego',u:'https://vremprego.com.br',d:'Vagas nacionais'},
+        {n:'Empregar.com',u:'https://empregar.com',d:'Portal de vagas'},
+        {n:'EmpregosCom',u:'https://empregoscom.com.br',d:'Vagas regionais'},
+        {n:'Leme Consultoria',u:'https://lemeconsultoria.com.br',d:'RH consultoria'},
+        {n:'SP Emprega',u:'https://spemprega.prefeitura.sp.gov.br',d:'Prefeitura SP'},
+        {n:'FGTAS RS',u:'https://fgtas.rs.gov.br',d:'Governo RS'},
+        {n:'SETRAB RJ',u:'https://trabalho.rj.gov.br',d:'Governo RJ'},
+        {n:'SEDESTMIDH DF',u:'https://www.agenciadeemprego.df.gov.br',d:'Governo DF'},
+        {n:'Portal Emprego CE',u:'https://emprego.ce.gov.br',d:'Governo CE'},
+        {n:'SINESP BA',u:'https://sinesp.ba.gov.br',d:'Governo BA'},
+        {n:'Emprego MG',u:'https://emprego.mg.gov.br',d:'Governo MG'},
+        {n:'Carreira Beauty',u:'https://carreirabeauty.com.br',d:'Setor beleza'},
+        {n:'Hospitality Online',u:'https://hospitalityonline.com',d:'Hotéis e turismo'},
+        {n:'Hcareers',u:'https://hcareers.com',d:'Hospitalidade'},
+        {n:'Health eCareers',u:'https://healthecareers.com',d:'Saúde'},
+        {n:'Medzilla',u:'https://medzilla.com',d:'Médico e farmácia'},
+        {n:'HigherEdJobs',u:'https://higheredjobs.com',d:'Educação superior'},
+        {n:'Idealist',u:'https://idealist.org',d:'ONGs e terceiro setor'},
+        {n:'Rigzone',u:'https://rigzone.com',d:'Petróleo e gás'},
+        {n:'Mediabistro',u:'https://mediabistro.com',d:'Mídia e comunicação'},
+        {n:'Hired',u:'https://hired.com',d:'Tech matching'},
+        {n:'Stack Overflow Jobs',u:'https://stackoverflow.com/jobs',d:'Desenvolvedores'},
+        {n:'Dribbble Jobs',u:'https://dribbble.com/jobs',d:'Design'},
+        {n:'Behance Jobs',u:'https://behance.net/joblist',d:'Criativos'},
+        {n:'We Work Remotely',u:'https://weworkremotely.com',d:'Remoto'},
+        {n:'Remote.co',u:'https://remote.co',d:'Vagas remotas'},
+        {n:'RemoteOK',u:'https://remoteok.io',d:'Nômades digitais'},
+        {n:'JustRemote',u:'https://justremote.co',d:'Remoto global'},
+        {n:'FlexJobs',u:'https://flexjobs.com',d:'Trabalho flexível'},
+        {n:'Working Nomads',u:'https://workingnomads.co',d:'Remoto'},
+        {n:'PowerToFly',u:'https://powertofly.com',d:'Diversidade tech'},
+        {n:'The Muse',u:'https://themuse.com',d:'Dicas + vagas'},
+        {n:'Glassdoor Global',u:'https://glassdoor.com',d:'Vagas + salários global'},
+        {n:'ZipRecruiter',u:'https://ziprecruiter.com',d:'AI matching'},
+        {n:'SimplyHired',u:'https://simplyhired.com',d:'Buscador'},
+        {n:'CareerBuilder',u:'https://careerbuilder.com',d:'Grande banco'},
+        {n:'Dice',u:'https://dice.com',d:'Tech professionals'},
+        {n:'CyberCoders',u:'https://cybercoders.com',d:'Tech recruiting'},
+        {n:'Ladders',u:'https://theladders.com',d:'Cargos altos'},
+        {n:'iHireConstruction',u:'https://ihireconstruction.com',d:'Construção'},
+        {n:'RetailCrossing',u:'https://retailcrossing.com',d:'Varejo'},
+        {n:'Authentic Jobs',u:'https://authenticjobs.com',d:'Web design/dev'},
+        {n:'Krop',u:'https://krop.com',d:'Design jobs'},
+        {n:'ProductHunt Jobs',u:'https://producthunt.com/jobs',d:'Produtos tech'},
+        {n:'Y Combinator Jobs',u:'https://ycombinator.com/jobs',d:'Startups YC'},
+        {n:'Fairygodboss',u:'https://fairygodboss.com',d:'Mulheres no trabalho'},
+        {n:'Dynamite Jobs',u:'https://dynamitejobs.com',d:'Remoto tech'},
+        {n:'NoDesk',u:'https://nodesk.co/remote-jobs',d:'Remoto'},
+        {n:'Coroflot',u:'https://coroflot.com/jobs',d:'Design'},
+        {n:'Talent.com',u:'https://br.talent.com',d:'Agregador Brasil'},
+        {n:'OLX Empregos',u:'https://olx.com.br/empregos',d:'Vagas locais'},
+        {n:'Enjoei Jobs',u:'https://jobs.enjoei.com.br',d:'Startups'},
+        {n:'Estágio.com',u:'https://estagio.com',d:'Estágios Brasil'},
+    ];
+
+    let fq = [];
+
+    function initQuiz(){
+        fq = Q.questions.filter(q => !q.condition || q.condition(Q.userData));
+        render();
+    }
+
+    function render(){
+        if(Q.cur >= fq.length){ showJobs(); return; }
+        const q = fq[Q.cur];
+        const pct = ((Q.cur+1)/fq.length)*100;
+        document.getElementById('progressFill').style.width = pct+'%';
+        document.getElementById('qNum').textContent = `Pergunta ${Q.cur+1} de ${fq.length}`;
+        document.getElementById('qText').textContent = q.question;
+        const c = document.getElementById('qContent');
+        c.innerHTML = '';
+        if(q.type==='input'){
+            c.innerHTML = `<div class="input-group"><input type="text" id="ans" placeholder="${q.placeholder||''}" value="${Q.userData[q.key]||''}"></div>`;
+        } else if(q.type==='textarea'){
+            c.innerHTML = `<div class="input-group"><textarea id="ans" placeholder="${q.placeholder||''}">${Q.userData[q.key]||''}</textarea></div>`;
+        } else {
+            const opts = q.options.map(o=>`<div class="option${Q.userData[q.key]===o?' selected':''}" onclick="pick('${o.replace(/'/g,"\\'")}')"> ${o}</div>`).join('');
+            c.innerHTML = `<div class="options">${opts}</div>`;
+        }
+        document.getElementById('btnBack').classList.toggle('hidden', Q.cur===0);
+    }
+
+    function pick(v){
+        const q = fq[Q.cur];
+        Q.userData[q.key] = v;
+        document.querySelectorAll('.option').forEach(o=>{
+            o.classList.remove('selected');
+            if(o.textContent.trim()===v) o.classList.add('selected');
+        });
+    }
+
+    function nextQ(){
+        const q = fq[Q.cur];
+        if(q.type==='input'||q.type==='textarea'){
+            const ans = document.getElementById('ans').value.trim();
+            if(!ans){alert('Preencha este campo!');return;}
+            if(q.validation==='email'&&!ans.includes('@')){alert('E-mail precisa ter @');return;}
+            if(q.validation==='phone'){
+                const n=ans.replace(/\D/g,'');
+                if(n.length<10){alert('Telefone com DDD');return;}
+            }
+            let f = ans;
+            if(q.validation==='name') f=ans.toLowerCase().split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+            if(q.validation==='phone'){
+                const n=ans.replace(/\D/g,'');
+                if(n.length===11) f=`(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}`;
+                else if(n.length===10) f=`(${n.slice(0,2)}) ${n.slice(2,6)}-${n.slice(6)}`;
+            }
+            Q.userData[q.key]=f;
+        } else {
+            if(!Q.userData[q.key]){alert('Selecione uma opção!');return;}
+        }
+        Q.cur++;
+        fq = Q.questions.filter(q=>!q.condition||q.condition(Q.userData));
+        render();
+    }
+
+    function prevQ(){
+        if(Q.cur>0){ Q.cur--; fq=Q.questions.filter(q=>!q.condition||q.condition(Q.userData)); render(); }
+    }
+
+    function showJobs(){
+        document.getElementById('quizSection').style.display='none';
+        document.getElementById('jobsSection').style.display='block';
+        const g=document.getElementById('sitesGrid');
+        g.innerHTML=jobSites.map(s=>`
+            <div class="site-card">
+                <h3>${s.n}</h3>
+                <p>${s.d}</p>
+                <a href="${s.u}" target="_blank">Acessar →</a>
+            </div>`).join('');
+        window.scrollTo(0,0);
+    }
+
+    function showResume(){
+        document.getElementById('jobsSection').style.display='none';
+        document.getElementById('resumeSection').style.display='block';
+        populatePreview();
+        window.scrollTo(0,0);
+    }
+
+    function populatePreview(){
+        const d = Q.userData;
+        document.getElementById('rv-name').textContent = d.name || 'SEU NOME';
+        document.getElementById('rv-pos').textContent = d.position || 'Cargo Desejado';
+        document.getElementById('rv-email').innerHTML = `<strong>E-mail</strong><br>${d.email||'—'}`;
+        document.getElementById('rv-phone').innerHTML = `<strong>Telefone</strong><br>${d.phone||'—'}`;
+        document.getElementById('rv-loc').innerHTML = `<strong>Localização</strong><br>${d.location||'—'}`;
+        document.getElementById('rv-edu').innerHTML = `<strong>${d.education||'Formação'}</strong><br>${d.school||'Instituição'}`;
+        document.getElementById('rv-skills').innerHTML = (d.skills||'Comunicação, Organização').split(',').map(s=>`<div class="r-skill">${s.trim()}</div>`).join('');
+        const ex = [];
+        if(d.cnh==='Sim') ex.push('CNH Ativa');
+        if(d.availability) ex.push(d.availability);
+        if(ex.length) document.getElementById('rv-extras').innerHTML=`<div class="r-sh">Informações</div>${ex.map(e=>`<div class="r-info">${e}</div>`).join('')}`;
+        document.getElementById('rv-profile').textContent = getObjective();
+        const expDiv = document.getElementById('rv-exp');
+        if(d.lastJobTitle && d.lastJobTitle.toLowerCase()!=='não tive'){
+            expDiv.innerHTML=`<div class="r-jt">${d.lastJobTitle||d.lastJob||''}</div><div class="r-jc">${d.lastCompanyName||d.company||''}</div><div class="r-jp">${d.lastDuration||d.period||''}</div><p class="r-p">${d.lastActivities||d.activities||''}</p>`;
+        } else {
+            expDiv.innerHTML=`<p class="r-p">Profissional em início de carreira, altamente motivado para aprender e crescer. Comprometido em contribuir com proatividade e dedicação.</p>`;
+        }
+        document.getElementById('rv-comp').textContent = (d.skills||'Comunicação, Trabalho em equipe, Organização').split(',').map(s=>s.trim()).join(' • ');
+    }
+
+    function getObjective(){
+        const d=Q.userData;
+        const map={
+            'Administração':'Profissional comprometido com organização e eficiência, buscando oportunidade em administração para contribuir com processos otimizados e resultados consistentes.',
+            'Atendimento':'Profissional dedicado com forte habilidade de comunicação, buscando posição em atendimento para proporcionar experiências excepcionais e fidelizar clientes.',
+            'Vendas':'Profissional com perfil consultivo e foco em resultados, buscando oportunidade em vendas para superar metas e construir relacionamentos comerciais sólidos.',
+            'Educação':'Educador apaixonado pelo desenvolvimento humano, buscando oportunidade para transformar vidas através da educação de qualidade.',
+            'Saúde':'Profissional da saúde comprometido com o cuidado humanizado e excelência no atendimento ao paciente.',
+            'Tecnologia':'Profissional de tecnologia em constante atualização, buscando desafios para aplicar conhecimentos técnicos em soluções inovadoras.',
+            'Logística':'Profissional com experiência em otimização de operações logísticas, buscando contribuir para eficiência e redução de custos.',
+            'Marketing':'Profissional criativo e analítico, buscando oportunidade em marketing para criar campanhas que gerem resultados mensuráveis.',
+            'Financeiro':'Profissional analítico com atenção a detalhes, buscando oportunidade na área financeira para contribuir com controle e planejamento.',
+        };
+        return map[d.desiredArea]||map[d.lastArea]||`Profissional comprometido buscando oportunidade como ${d.position||'profissional'} para aplicar conhecimentos e contribuir ativamente para o sucesso da organização.`;
+    }
+
+    // ── PAYMENT — Mercado Pago Integration ──
+    const API_URL = 'http://localhost:3000'; // troque pelo URL do seu backend hospedado
+
+    let currentPaymentId = null;
+    let pollInterval     = null;
+
+    function showPay(){
+        document.getElementById('payModal').classList.add('active');
+        currentPaymentId = null;
+        document.getElementById('payStatus').className = 'pay-status';
+        document.getElementById('payStatus').innerHTML = '<p style="font-weight:600">Gerando PIX...</p>';
+        document.getElementById('qrImg').src = '';
+        document.getElementById('pixDisplay').style.display = 'none';
+        criarPix();
+    }
+
+    async function criarPix(){
+        const d = Q.userData;
+        try {
+            const resp = await fetch(`${API_URL}/api/criar-pix`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome: d.name||'Cliente', email: d.email||'cliente@email.com' })
+            });
+            const data = await resp.json();
+            if(data.erro) throw new Error(data.erro);
+            currentPaymentId = data.payment_id;
+            if(data.qr_code_base64) document.getElementById('qrImg').src = 'data:image/png;base64,'+data.qr_code_base64;
+            if(data.qr_code){
+                document.getElementById('pixCopiaCola').textContent = data.qr_code;
+                document.getElementById('pixDisplay').style.display = 'block';
+            }
+            document.getElementById('payStatus').innerHTML = '<p style="font-weight:600">⏳ Aguardando pagamento...</p><p style="font-size:.82rem">Pague e aguarde confirmação automática</p>';
+            iniciarPolling();
+        } catch(err){
+            // Fallback: PIX estático
+            const pix = '00020126580014br.gov.bcb.pix0136fc774459-54dd-45fb-b110-14ec682f27af520400005303986540520.005802BR5918Felipe Albuquerque6009Sao Paulo62240520daqr1941230339662391630434D9';
+            document.getElementById('qrImg').src = `https://chart.googleapis.com/chart?cht=qr&chs=250x250&chl=${encodeURIComponent(pix)}`;
+            document.getElementById('pixCopiaCola').textContent = 'fc774459-54dd-45fb-b110-14ec682f27af';
+            document.getElementById('pixDisplay').style.display = 'block';
+            document.getElementById('payStatus').innerHTML = '<p style="font-weight:600">⏳ Aguardando pagamento...</p><p style="font-size:.82rem">Após pagar clique em "Já Paguei"</p>';
+        }
+    }
+
+    function iniciarPolling(){
+        if(pollInterval) clearInterval(pollInterval);
+        let t = 0;
+        pollInterval = setInterval(async ()=>{
+            if(!currentPaymentId || ++t > 75){ clearInterval(pollInterval); return; }
+            try {
+                const r = await fetch(`${API_URL}/api/status/${currentPaymentId}`);
+                const d = await r.json();
+                if(d.aprovado){ clearInterval(pollInterval); pagamentoAprovado(); }
+            } catch(e){}
+        }, 4000);
+    }
+
+    function pagamentoAprovado(){
+        const s = document.getElementById('payStatus');
+        s.className = 'pay-status ok';
+        s.innerHTML = '<p style="font-weight:700;color:#059669;font-size:1.1rem">✅ Pagamento aprovado!</p>';
+        setTimeout(()=>{ downloadResume(); closePay(); }, 800);
+    }
+
+    function closePay(){
+        document.getElementById('payModal').classList.remove('active');
+        if(pollInterval){ clearInterval(pollInterval); pollInterval = null; }
+    }
+
+    function copyPix(){
+        const txt = document.getElementById('pixCopiaCola')?.textContent?.trim() || 'fc774459-54dd-45fb-b110-14ec682f27af';
+        navigator.clipboard.writeText(txt).then(()=>{
+            const n = document.getElementById('copyNote');
+            n.classList.add('show');
+            setTimeout(()=>n.classList.remove('show'),3000);
+        });
+    }
+
+    function confirmPay(){
+        if(currentPaymentId){
+            fetch(`${API_URL}/api/status/${currentPaymentId}`)
+                .then(r=>r.json())
+                .then(d=>{
+                    if(d.aprovado) pagamentoAprovado();
+                    else alert('Pagamento ainda não identificado.\nAguarde alguns segundos e tente novamente.');
+                })
+                .catch(()=>{
+                    if(confirm('Confirma que o pagamento foi realizado?')) pagamentoAprovado();
+                });
+        } else {
+            if(confirm('Confirma que o pagamento de R$ 20,00 foi realizado?')) pagamentoAprovado();
+        }
+    }
+
+    function downloadResume(){
+        const d = Q.userData;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        const W = 210, H = 297;
+        const sbW = 75;           // largura da sidebar
+        const mnX = sbW + 3;      // início do conteúdo principal
+        const mnW = W - mnX - 6;  // largura do conteúdo principal
+        const SP  = 10;           // padding lateral interno da sidebar
+
+        // ── FUNDOS cobrindo 100% da folha ──
+        doc.setFillColor(35, 52, 70);
+        doc.rect(0, 0, sbW, H, 'F');
+        doc.setFillColor(245, 246, 248);
+        doc.rect(sbW, 0, W - sbW, H, 'F');
+
+        // helpers
+        const f = (size, bold, rgb) => {
+            doc.setFontSize(size);
+            doc.setFont('helvetica', bold ? 'bold' : 'normal');
+            doc.setTextColor(...(rgb || [255,255,255]));
+        };
+        const hl = (x1, yy, x2, rgb, lw) => {
+            doc.setDrawColor(...rgb); doc.setLineWidth(lw||0.4); doc.line(x1,yy,x2,yy);
+        };
+
+        // ═══════════════════════════════════════
+        //  SIDEBAR
+        // ═══════════════════════════════════════
+
+        // Bloco de cabeçalho com cor ligeiramente diferente
+        doc.setFillColor(22, 36, 51);
+        doc.rect(0, 0, sbW, 62, 'F');
+
+        // Nome (só na sidebar)
+        f(15, true, [255,255,255]);
+        const nameLines = doc.splitTextToSize((d.name||'SEU NOME').toUpperCase(), sbW - SP*2);
+        let y = 16;
+        doc.text(nameLines, sbW/2, y, { align:'center' });
+        y += nameLines.length * 9 + 2;
+
+        // Cargo (só na sidebar)
+        f(10, false, [130,175,215]);
+        const posLines = doc.splitTextToSize((d.position||'Cargo Desejado').toUpperCase(), sbW - SP*2);
+        doc.text(posLines, sbW/2, y, { align:'center' });
+        y = 68;
+
+        // Seção da sidebar
+        const sS = (title) => {
+            f(10, true, [150,195,230]);
+            doc.text(title.toUpperCase(), SP, y);
+            hl(SP, y+2.5, sbW-SP, [55,85,115], 0.35);
+            y += 11;
+        };
+
+        // Item da sidebar com label + valor
+        const sI = (label, value) => {
+            if(!value) return;
+            f(8, true, [110,160,200]);
+            doc.text(label, SP, y); y += 5;
+            f(10, false, [255,255,255]);
+            const vl = doc.splitTextToSize(String(value), sbW - SP*2);
+            doc.text(vl, SP, y);
+            y += vl.length * 6.2 + 4;
+        };
+
+        sS('Contato');
+        sI('E-MAIL', d.email);
+        sI('TELEFONE', d.phone);
+        sI('LOCALIZAÇÃO', d.location);
+
+        y += 2;
+        sS('Formação');
+        f(10.5, true, [255,255,255]);
+        doc.text(d.education||'—', SP, y); y += 6.5;
+        if(d.school){
+            f(9.5, false, [195,220,240]);
+            const sl = doc.splitTextToSize(d.school, sbW - SP*2);
+            doc.text(sl, SP, y); y += sl.length * 6 + 5;
+        }
+
+        if(d.courses){
+            y += 2;
+            sS('Cursos');
+            f(10, false, [255,255,255]);
+            const cl = doc.splitTextToSize(d.courses, sbW - SP*2);
+            doc.text(cl, SP, y); y += cl.length * 6 + 4;
+        }
+
+        y += 2;
+        sS('Habilidades');
+        (d.skills||'Comunicação, Trabalho em equipe, Organização')
+            .split(',').slice(0, 9).forEach(s => {
+                f(10, false, [255,255,255]);
+                doc.text('• ' + s.trim(), SP, y);
+                y += 6.5;
+            });
+
+        if(d.cnh==='Sim' || d.availability){
+            y += 2;
+            sS('Informações');
+            f(10, false, [255,255,255]);
+            if(d.cnh==='Sim'){ doc.text('CNH Ativa', SP, y); y += 6.5; }
+            if(d.availability){ doc.text(d.availability, SP, y); y += 6.5; }
+        }
+
+        // ═══════════════════════════════════════
+        //  CONTEÚDO PRINCIPAL  (sem nome nem cargo)
+        // ═══════════════════════════════════════
+        let my = 13;
+
+        const mS = (title) => {
+            f(13, true, [22,36,51]);
+            doc.text(title.toUpperCase(), mnX, my);
+            my += 3.5;
+            hl(mnX, my, W-5, [35,52,70], 0.7);
+            my += 9;
+        };
+
+        const mP = (text) => {
+            f(11, false, [40,40,40]);
+            const ls = doc.splitTextToSize(text, mnW);
+            doc.text(ls, mnX, my);
+            my += ls.length * 7 + 6;
+        };
+
+        mS('Perfil Profissional');
+        mP(getObjective());
+
+        mS('Experiência Profissional');
+        const noJob = !d.lastJobTitle ||
+            ['não tive','nao tive','nenhuma','não trabalhei',''].includes((d.lastJobTitle||'').toLowerCase().trim());
+        if(!noJob){
+            f(12, true, [22,36,51]);
+            doc.text(d.lastJobTitle, mnX, my); my += 7.5;
+            f(11, false, [65,65,65]);
+            doc.text(d.lastCompanyName||d.company||'', mnX, my); my += 6.5;
+            f(10.5, false, [110,110,110]);
+            doc.text(d.lastDuration||d.period||'', mnX, my); my += 8.5;
+            mP(d.lastActivities||d.activities||'');
+        } else {
+            mP('Profissional em início de carreira, altamente motivado para aprender e crescer. Traz comprometimento, proatividade e total disposição para contribuir com a equipe desde o primeiro dia.');
+        }
+
+        mS('Competências');
+        // 2 colunas para preencher o espaço
+        const skills = (d.skills||'Comunicação, Trabalho em equipe, Organização')
+            .split(',').map(s => s.trim()).filter(Boolean);
+        const half  = mnW / 2;
+        skills.forEach((sk, i) => {
+            f(11, false, [40,40,40]);
+            const cx = mnX + (i % 2) * half;
+            const ry = my + Math.floor(i / 2) * 8;
+            doc.text('• ' + sk, cx, ry);
+        });
+        my += Math.ceil(skills.length / 2) * 8 + 8;
+
+        // Linha e rodapé no final da página
+        hl(mnX, H - 14, W-5, [35,52,70], 0.3);
+        f(8, false, [160,160,160]);
+        doc.text('Currículo gerado automaticamente', mnX, H - 8);
+
+        const nome = (d.name||'curriculo').toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9\-]/g,'');
+        doc.save(`curriculo-${nome}.pdf`);
+    }
+
+    document.getElementById('btnNext').addEventListener('click', nextQ);
+    document.getElementById('btnBack').addEventListener('click', prevQ);
+    document.getElementById('btnViewResume').addEventListener('click', showResume);
+    document.getElementById('btnDownload').addEventListener('click', showPay);
+
+    initQuiz();
+</script>
+</body>
+</html>
